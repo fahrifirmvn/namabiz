@@ -11,4 +11,4 @@ Disallow: /verify-email
 Disallow: /confirm-password
 Disallow: /upgrade
 
-Sitemap: https://namaa.biz.id/sitemap.xml
+Sitemap: https://namabiz.com/sitemap.xml
