@@ -473,4 +473,23 @@ class AdminSupplierTest extends TestCase
         Storage::disk('public')->assertMissing($logoPath);
         Storage::disk('public')->assertMissing($coverPath);
     }
+
+    public function test_admin_navbar_hides_premium_button_on_admin_pages(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $response = $this->actingAs($admin)->get(route('admin.suppliers.index'));
+
+        $response->assertOk()
+            ->assertDontSee('<a class="nb-primary" href="'.route('upgrade').'">Premium</a>', false);
+    }
+
+    public function test_regular_non_premium_user_sees_premium_button_in_navbar(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get(route('discover.index'));
+
+        $response->assertSee('<a class="nb-primary" href="'.route('upgrade').'">Premium</a>', false);
+    }
 }

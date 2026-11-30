@@ -26,7 +26,7 @@
             @auth
                 <a class="nb-ghost px-3" href="{{ route('profile') }}">Akun</a>
                 @can('access-admin')<a class="nb-ghost px-3" href="{{ route('admin.suppliers.index') }}">Admin</a>@endcan
-                @unless(auth()->user()->isPremium())<a class="nb-primary" href="{{ route('upgrade') }}">Premium</a>@endunless
+                @unless(auth()->user()->isPremium() || auth()->user()->isAdmin() || request()->routeIs('admin.*'))<a class="nb-primary" href="{{ route('upgrade') }}">Premium</a>@endunless
                 <form method="POST" action="{{ route('logout') }}">@csrf<button class="nb-ghost px-3" type="submit">Keluar</button></form>
             @else
                 <a class="nb-ghost" href="{{ route('login') }}">Masuk</a>
