@@ -208,6 +208,12 @@ class PortalContentTest extends TestCase
         $response = $this->get(route('pages.about'));
 
         $response->assertSee('Mengenali calon pemasok B2B Indonesia, lebih cepat dan terstruktur.')
-            ->assertSee('Namabiz adalah platform direktori B2B yang membantu pelaku usaha dan tim pengadaan');
+            ->assertSee('Namabiz adalah platform direktori B2B yang membantu pelaku usaha dan tim pengadaan')
+            ->assertSee('PT CREATIVE DIGITAL LABS')
+            ->assertSee('1901220039814')
+            ->assertSee('74149')
+            ->assertSee('74130')
+            ->assertSee('74201')
+            ->assertSee(asset('documents/nib-pt-creative-digital-labs.pdf'), false);
     }
 }

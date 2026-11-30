@@ -26,6 +26,7 @@
                     <p class="mt-3 text-base leading-[26px] text-text-secondary">{{ isset($section['content']) ? config('namabiz.draft.'.$section['content']) : $section['body'] }}</p>
                 </section>
             @endforeach
+            @if($page === 'about')<x-about-legal-entity class="max-w-[720px]" />@endif
             @if($page === 'contact')<x-portal-contacts class="max-w-[720px] rounded-2xl bg-white p-5" />@endif
             @if(!empty($content['sources']))
                 <section class="max-w-[720px] border-t border-border pt-6">

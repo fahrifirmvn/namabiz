@@ -100,7 +100,7 @@ return [
             'sections' => [
                 ['title' => 'Mengenal platform Namabiz', 'body' => 'Namabiz adalah platform direktori B2B yang membantu pelaku usaha dan tim pengadaan menemukan mitra manufaktur, distributor, bahan baku, hingga logistik di Indonesia. Dalam satu portal, Anda dapat menelusuri profil perusahaan, menyaring berdasarkan kategori dan sertifikasi standar, membandingkan hingga 4 kandidat pemasok sekaligus, serta mengakses kontak resmi yang tersedia untuk melanjutkan diskusi bisnis secara langsung.'],
                 ['title' => 'Transparansi informasi', 'content' => 'verification'],
-                ['title' => 'Identitas perusahaan', 'body' => 'Informasi badan usaha, alamat, dan kanal resmi akan ditampilkan setelah dikonfirmasi pemilik Namabiz. Tidak ada klaim afiliasi dengan direktori atau perusahaan lain dalam draf ini.'],
+                ['title' => 'Identitas badan usaha & legalitas', 'body' => 'Namabiz dikelola oleh PT CREATIVE DIGITAL LABS dengan Perizinan Berusaha Berbasis Risiko resmi melalui sistem OSS Pemerintah Republik Indonesia. Rincian NIB, bidang usaha (KBLI), dan dokumen resmi dapat dilihat atau diunduh di bawah ini.'],
             ],
         ],
         'contact' => [
@@ -110,6 +110,27 @@ return [
             'sections' => [
                 ['title' => 'Kanal resmi', 'body' => 'Hanya kanal yang telah dikonfirmasi pemilik Namabiz yang ditampilkan. Jika belum ada kanal di halaman ini, silakan gunakan panduan di halaman Bantuan untuk memahami fitur yang tersedia.'],
             ],
+        ],
+    ],
+
+    'legal_entity' => [
+        'name' => 'PT CREATIVE DIGITAL LABS',
+        'nib' => '1901220039814',
+        'investment_status' => 'PMDN',
+        'business_scale' => 'Usaha Mikro',
+        'issued_at' => '19 Januari 2022',
+        'updated_at' => 'Perubahan ke-3, 17 April 2022',
+        'office_address' => 'Ds Mejoyo Dsn Mejoyo, Desa/Kelurahan Mejoyo, Kec. Bangsal, Kab. Mojokerto, Provinsi Jawa Timur, Kode Pos 13330',
+        'business_location' => 'RT. 13 RW. 01, Desa/Kelurahan Mejoyo, Kec. Bangsal, Kab. Mojokerto, Provinsi Jawa Timur, Kode Pos 61381',
+        'phone' => '082223330093',
+        'email' => 'halo.credilabs@gmail.com',
+        'signer' => 'Menteri Investasi / Kepala Badan Koordinasi Penanaman Modal (BSrE-BSSN)',
+        'document_path' => 'documents/nib-pt-creative-digital-labs.pdf',
+        'document_download_name' => 'NIB-PT-Creative-Digital-Labs.pdf',
+        'kbli' => [
+            ['code' => '74149', 'title' => 'Aktivitas Desain Konten Kreatif Lainnya', 'risk' => 'Rendah', 'license' => 'NIB'],
+            ['code' => '74130', 'title' => 'Aktivitas Desain Komunikasi Visual / Desain Grafis', 'risk' => 'Rendah', 'license' => 'NIB'],
+            ['code' => '74201', 'title' => 'Aktivitas Fotografi', 'risk' => 'Rendah', 'license' => 'NIB'],
         ],
     ],
 ];
