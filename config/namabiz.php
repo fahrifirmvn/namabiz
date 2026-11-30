@@ -95,10 +95,10 @@ return [
         ],
         'about' => [
             'path' => '/tentang', 'route' => 'pages.about', 'title' => 'Tentang Namabiz', 'group' => 'Perusahaan',
-            'summary' => 'Direktori B2B untuk membantu Anda mengenali calon pemasok.',
+            'summary' => 'Mengenali calon pemasok B2B Indonesia, lebih cepat dan terstruktur.',
             'legal' => false,
             'sections' => [
-                ['title' => 'Dari informasi ke pilihan', 'body' => 'Namabiz mengumpulkan profil pemasok dalam katalog yang dapat ditelusuri dan dibandingkan. Anda dapat mempelajari informasi yang tersedia sebelum menghubungi pemasok secara langsung.'],
+                ['title' => 'Mengenal platform Namabiz', 'body' => 'Namabiz adalah platform direktori B2B yang membantu pelaku usaha dan tim pengadaan menemukan mitra manufaktur, distributor, bahan baku, hingga logistik di Indonesia. Dalam satu portal, Anda dapat menelusuri profil perusahaan, menyaring berdasarkan kategori dan sertifikasi standar, membandingkan hingga 4 kandidat pemasok sekaligus, serta mengakses kontak resmi yang tersedia untuk melanjutkan diskusi bisnis secara langsung.'],
                 ['title' => 'Transparansi informasi', 'content' => 'verification'],
                 ['title' => 'Identitas perusahaan', 'body' => 'Informasi badan usaha, alamat, dan kanal resmi akan ditampilkan setelah dikonfirmasi pemilik Namabiz. Tidak ada klaim afiliasi dengan direktori atau perusahaan lain dalam draf ini.'],
             ],

@@ -194,4 +194,12 @@ class PortalContentTest extends TestCase
             ->assertDontSee('mailto:', false)
             ->assertDontSee('contact@namabiz.com');
     }
+
+    public function test_about_page_displays_updated_namabiz_overview_copy(): void
+    {
+        $response = $this->get(route('pages.about'));
+
+        $response->assertSee('Mengenali calon pemasok B2B Indonesia, lebih cepat dan terstruktur.')
+            ->assertSee('Namabiz adalah platform direktori B2B yang membantu pelaku usaha dan tim pengadaan');
+    }
 }
