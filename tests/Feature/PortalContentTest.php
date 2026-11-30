@@ -26,13 +26,21 @@ class PortalContentTest extends TestCase
 
     #[TestWith(['/privasi', 'Privasi'])]
     #[TestWith(['/syarat-ketentuan', 'Syarat & Ketentuan'])]
-    #[TestWith(['/bantuan', 'Bantuan'])]
-    #[TestWith(['/tentang', 'Tentang Namabiz'])]
-    #[TestWith(['/kontak', 'Kontak'])]
-    public function test_information_pages_are_accessible_and_explicitly_drafts(string $path, string $title): void
+    public function test_legal_information_pages_remain_accessible_with_legal_draft_notice(string $path, string $title): void
     {
         $this->get($path)->assertOk()->assertSee($title)
             ->assertSee('[DRAF - PERLU REVIEW]')
+            ->assertDontSee('[ISI:', false);
+    }
+
+    #[TestWith(['/bantuan', 'Bantuan'])]
+    #[TestWith(['/tentang', 'Tentang Namabiz'])]
+    #[TestWith(['/kontak', 'Kontak'])]
+    public function test_non_legal_information_pages_hide_the_draft_guide_banner(string $path, string $title): void
+    {
+        $this->get($path)->assertOk()->assertSee($title)
+            ->assertDontSee('[DRAF - PERLU REVIEW]')
+            ->assertDontSee('Panduan ini masih berupa draf. Konten perlu ditinjau pemilik Namabiz sebelum disahkan.')
             ->assertDontSee('[ISI:', false);
     }
 

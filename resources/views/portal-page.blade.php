@@ -10,10 +10,12 @@
             <p class="nb-eyebrow mt-6">INFORMASI NAMABIZ</p>
             <h1 class="nb-h1 mt-3">{{ $content['title'] }}</h1>
             <p class="mt-4 max-w-[720px] text-base leading-[26px] text-text-muted">{{ $content['summary'] }}</p>
-            <div class="mt-6 max-w-[720px] rounded-xl bg-amber-50 p-4 text-sm text-amber-800" role="note">
-                <p class="font-semibold">{{ config('namabiz.draft.label') }}</p>
-                <p class="mt-2 leading-[22px]">{{ $content['legal'] ? config('namabiz.draft.notice') : 'Panduan ini masih berupa draf. Konten perlu ditinjau pemilik Namabiz sebelum disahkan.' }}</p>
-            </div>
+            @if($content['legal'])
+                <div class="mt-6 max-w-[720px] rounded-xl bg-amber-50 p-4 text-sm text-amber-800" role="note">
+                    <p class="font-semibold">{{ config('namabiz.draft.label') }}</p>
+                    <p class="mt-2 leading-[22px]">{{ config('namabiz.draft.notice') }}</p>
+                </div>
+            @endif
         </div>
     </section>
     <div class="nb-container nb-section grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
