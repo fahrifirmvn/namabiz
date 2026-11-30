@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Certification;
 use App\Models\Document;
-use App\Models\IndustryCategory;
 use App\Models\Supplier;
 use App\Models\User;
 use App\Observers\CatalogCacheObserver;
@@ -54,13 +53,12 @@ class ProductionReadinessTest extends TestCase
         $this->actingAs($premiumUser)->get(route('documents.download', $document))->assertOk();
     }
 
-    public function test_production_database_seeder_only_seeds_master_taxonomy_without_demo_users_or_suppliers(): void
+    public function test_production_database_seeder_only_seeds_certifications_without_demo_users_or_suppliers(): void
     {
         $this->seed(DatabaseSeeder::class);
 
         $this->assertDatabaseCount('users', 0);
         $this->assertDatabaseCount('suppliers', 0);
-        $this->assertGreaterThan(0, IndustryCategory::count());
         $this->assertGreaterThan(0, Certification::count());
     }
 

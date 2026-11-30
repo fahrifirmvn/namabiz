@@ -101,16 +101,7 @@
                                         {{ $supplier->tagline ?: ($supplier->industry_category . ' · ' . $supplier->country) }}
                                     </p>
 
-                                    <div class="mt-3 flex items-center justify-between text-13">
-                                        @if($supplier->average_rating)
-                                            <span class="font-semibold text-text-primary flex items-center gap-1">
-                                                <x-heroicon-s-star class="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                                                <span>{{ number_format($supplier->average_rating, 1) }}</span>
-                                                <span class="text-text-secondary font-normal">({{ $supplier->reviews_count ?? 0 }} ulasan)</span>
-                                            </span>
-                                        @else
-                                            <span class="text-text-muted font-normal">Belum ada ulasan</span>
-                                        @endif
+                                    <div class="mt-3 text-13">
                                         <a href="{{ route('suppliers.show', $supplier->slug) }}" class="font-semibold text-text-primary underline hover:text-brand-700 nb-focus-ring rounded">
                                             Buka Profil &rarr;
                                         </a>
@@ -185,14 +176,14 @@
                         @if(count($this->suppliers) < 4) <td class="p-4 sm:p-5 text-text-muted text-center">—</td> @endif
                     </tr>
                     @endif
-                    @if($this->shouldShowRow(fn ($s) => $s->tags->pluck('tag_name')->implode(',')))
+                    @if($this->shouldShowRow(fn ($s) => implode(',', $s->tags ?? [])))
                     <tr class="divide-x divide-gray-100 hover:bg-surface/80 transition-colors">
                         <td class="p-4 sm:p-5 text-text-secondary font-semibold bg-white sticky left-0 z-10 shadow-[1px_0_0_0_#E5E7EB]">Kemampuan Utama</td>
                         @foreach($this->suppliers as $s)
                             <td class="p-4 sm:p-5 text-text-primary font-medium">
                                 <div class="flex flex-wrap gap-1.5">
-                                    @forelse($s->tags->take(3) as $t)
-                                        <x-ui.chip>{{ $t->tag_name }}</x-ui.chip>
+                                    @forelse(array_slice($s->tags ?? [], 0, 3) as $tag)
+                                        <x-ui.chip>{{ $tag }}</x-ui.chip>
                                     @empty
                                         <span class="text-text-secondary">Umum</span>
                                     @endforelse

@@ -13,7 +13,7 @@ class ApiComparisonTest extends TestCase
 
     public function test_can_compare_two_suppliers_side_by_side(): void
     {
-        $supplier1 = Supplier::factory()->create(['name' => 'Supplier Alpha']);
+        $supplier1 = Supplier::factory()->create(['name' => 'Supplier Alpha', 'tags' => ['Flexible Packaging']]);
         $supplier2 = Supplier::factory()->create(['name' => 'Supplier Beta']);
 
         $response = $this->postJson(route('api.compare'), [
@@ -28,6 +28,7 @@ class ApiComparisonTest extends TestCase
                     'compared_count' => 2,
                 ],
             ])
+            ->assertJsonPath('data.suppliers.0.tags', ['Flexible Packaging'])
             ->assertJsonStructure([
                 'data' => [
                     'suppliers' => [
@@ -48,6 +49,24 @@ class ApiComparisonTest extends TestCase
 
         $response->assertStatus(422)
             ->assertJsonValidationErrors(['supplier_ids']);
+    }
+
+    public function test_authenticated_comparison_replaces_latest_selection_for_mobile_dashboard(): void
+    {
+        $supplierIds = Supplier::factory()->count(3)->create()->modelKeys();
+        $user = User::factory()->create();
+        $previousIds = array_slice($supplierIds, 0, 2);
+        $user->forceFill(['latest_comparison_supplier_ids' => $previousIds])->save();
+        $otherUser = User::factory()->create();
+        $otherUser->forceFill(['latest_comparison_supplier_ids' => $previousIds])->save();
+
+        $this->actingAs($user, 'sanctum')
+            ->postJson(route('api.compare'), ['supplier_ids' => $supplierIds])
+            ->assertOk();
+
+        $this->assertEqualsCanonicalizing($supplierIds, $user->fresh()->latest_comparison_supplier_ids);
+        $this->assertSame($previousIds, $otherUser->fresh()->latest_comparison_supplier_ids);
+        $this->getJson(route('api.dashboard.home'))->assertJsonPath('data.quick_stats.comparing', 3);
     }
 
     public function test_free_user_receives_masked_data_in_comparison(): void

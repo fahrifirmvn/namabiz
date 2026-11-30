@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\SupplierResource;
-use App\Models\Comparison;
 use App\Models\Document;
 use App\Models\SavedSupplier;
 use App\Models\Supplier;
@@ -25,19 +24,15 @@ class DashboardController extends Controller
 
         $savedCount = $user ? SavedSupplier::where('user_id', $user->id)->count() : 0;
 
-        $latestComparison = $user
-            ? Comparison::where('user_id', $user->id)->latest()->first()
-            : null;
-        $comparingCount = is_array($latestComparison?->supplier_ids)
-            ? count($latestComparison->supplier_ids)
-            : 0;
+        $latestComparison = $user?->latest_comparison_supplier_ids;
+        $comparingCount = is_array($latestComparison) ? count($latestComparison) : 0;
 
         $availableCatalogs = Document::query()
             ->when(! $isPremium, fn ($q) => $q->where('is_premium', false))
             ->count();
 
         $recentlyViewed = Supplier::query()
-            ->with(['tags', 'documents', 'certifications.certification'])
+            ->with(['documents', 'certifications.certification'])
             ->withUserSavedStatus($user)
             ->latest('updated_at')
             ->take(5)

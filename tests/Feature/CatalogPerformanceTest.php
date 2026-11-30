@@ -4,9 +4,7 @@ namespace Tests\Feature;
 
 use App\Livewire\DiscoverSearch;
 use App\Models\Certification;
-use App\Models\IndustryCategory;
 use App\Models\Supplier;
-use App\Models\SupplierReview;
 use App\Observers\CatalogCacheObserver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -35,9 +33,7 @@ class CatalogPerformanceTest extends TestCase
         Supplier::factory()->count(2)->create();
         $few = $this->countQueriesForDiscover();
 
-        Supplier::factory()->count(10)->create()->each(
-            fn (Supplier $supplier) => SupplierReview::factory()->count(2)->create(['supplier_id' => $supplier->id])
-        );
+        Supplier::factory()->count(10)->create();
         $many = $this->countQueriesForDiscover();
 
         $this->assertSame($few, $many);
@@ -63,7 +59,6 @@ class CatalogPerformanceTest extends TestCase
         config()->set('cache.serializable_classes', false);
         Cache::forgetDriver('database');
 
-        IndustryCategory::create(['name' => 'Packaging Manufacturer', 'slug' => 'packaging-manufacturer']);
         Supplier::factory()->create([
             'name' => 'PT Kemasan Cache Test',
             'country' => 'Indonesia',
@@ -82,32 +77,5 @@ class CatalogPerformanceTest extends TestCase
             ->assertOk()
             ->assertSee('PT Kemasan Cache Test')
             ->assertSee('ISO 9001:2015');
-    }
-
-    public function test_review_stats_match_review_rows(): void
-    {
-        $supplier = Supplier::factory()->create();
-        SupplierReview::factory()->create(['supplier_id' => $supplier->id, 'rating' => 5, 'quality_rating' => 5, 'delivery_rating' => 4, 'service_rating' => 3]);
-        SupplierReview::factory()->create(['supplier_id' => $supplier->id, 'rating' => 3, 'quality_rating' => 3, 'delivery_rating' => 4, 'service_rating' => 5]);
-
-        $stats = $supplier->reviewStats();
-
-        $this->assertSame(2, $stats['count']);
-        $this->assertSame(4.0, $stats['average']);
-        $this->assertSame(4.0, $stats['quality']);
-        $this->assertSame(4.0, $stats['delivery']);
-        $this->assertSame(4.0, $stats['service']);
-        $this->assertSame(50, $stats['breakdown'][5]);
-        $this->assertSame(50, $stats['breakdown'][3]);
-        $this->assertSame(0, $stats['breakdown'][1]);
-    }
-
-    public function test_review_stats_are_empty_for_supplier_without_reviews(): void
-    {
-        $stats = Supplier::factory()->create()->reviewStats();
-
-        $this->assertSame(0, $stats['count']);
-        $this->assertNull($stats['average']);
-        $this->assertSame(0, $stats['breakdown'][5]);
     }
 }

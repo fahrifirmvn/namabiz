@@ -29,8 +29,9 @@
     <p class="mt-4 text-13 font-medium leading-5 text-text-secondary">{{ \App\Support\SupplierFormat::category($supplier->industry_category ?? '') }}</p>
     <p class="mt-1 flex items-start gap-1.5 text-13 leading-5 text-text-muted"><x-heroicon-o-map-pin class="mt-0.5 h-4 w-4 shrink-0" />{{ $supplier->city }}{{ $supplier->city ? ', ' : '' }}{{ $supplier->country }}</p>
     <div class="nb-scroll-row relative z-10 mt-4">
-        @foreach($supplier->tags->take(3) as $tag)<x-ui.chip>{{ \App\Support\SupplierFormat::tag($tag->tag_name) }}</x-ui.chip>@endforeach
-        @if($supplier->tags->count() > 3)<span class="nb-chip">+{{ $supplier->tags->count() - 3 }}</span>@endif
+        @php($tags = $supplier->tags ?? [])
+        @foreach(array_slice($tags, 0, 3) as $tag)<x-ui.chip>{{ \App\Support\SupplierFormat::tag($tag) }}</x-ui.chip>@endforeach
+        @if(count($tags) > 3)<span class="nb-chip">+{{ count($tags) - 3 }}</span>@endif
     </div>
     <dl class="nb-metric-panel mt-3 grid grid-cols-2 gap-4 rounded-xl p-4 tabular-nums">
         <x-ui.metric label="Kapasitas" :value="\App\Support\SupplierFormat::capacity($supplier->production_capacity)" />
@@ -38,7 +39,7 @@
         <x-ui.metric label="Lead time" :value="\App\Support\SupplierFormat::leadTime($supplier->avg_lead_time)" />
         <x-ui.metric label="Sertifikasi" :value="$verifiedCert ?? 'Belum tervalidasi'" />
     </dl>
-    <p class="mt-4 mb-5 text-13 leading-5 text-text-muted">{{ $totalDocsCount }} dokumen tersedia @if($supplier->average_rating) · ★ {{ \App\Support\SupplierFormat::number($supplier->average_rating, 1) }}@endif</p>
+    <p class="mt-4 mb-5 text-13 leading-5 text-text-muted">{{ $totalDocsCount }} dokumen tersedia</p>
     <div class="relative z-10 mt-auto space-y-2">
         <div class="flex gap-2">
             <a class="nb-primary flex-1" href="{{ route('suppliers.show', $supplier->slug) }}">Lihat profil<x-heroicon-o-arrow-right class="h-4 w-4" /></a>

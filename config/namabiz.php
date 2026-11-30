@@ -63,7 +63,7 @@ return [
             'summary' => 'Ringkasan awal tentang data yang digunakan pada akun dan fitur Namabiz.',
             'legal' => true,
             'sections' => [
-                ['title' => 'Data akun dan aktivitas', 'body' => 'Pendaftaran email menggunakan nama, alamat email, dan kata sandi yang disimpan dalam bentuk hash. Aplikasi juga menyimpan sesi atau token autentikasi, pemasok tersimpan, koleksi, perbandingan, serta ulasan yang Anda kirim melalui fitur terkait.'],
+                ['title' => 'Data akun dan aktivitas', 'body' => 'Pendaftaran email menggunakan nama, alamat email, dan kata sandi yang disimpan dalam bentuk hash. Aplikasi juga menyimpan sesi atau token autentikasi, pemasok tersimpan, serta data perbandingan.'],
                 ['title' => 'Penggunaan data pada fitur', 'body' => 'Data akun digunakan untuk masuk dan menentukan akses fitur. Data pemasok tersimpan dan koleksi ditautkan ke akun Anda. Kontak pemasok ditampilkan pada profil sesuai data yang tersedia. Pembayaran Android menggunakan alur Google Play; portal belum menyediakan checkout produksi.'],
                 ['title' => 'Bagian yang memerlukan pengesahan', 'body' => 'Identitas pengelola data, masa retensi, prosedur penghapusan akun, hak pengguna, pihak pemroses, dan kanal permintaan privasi harus disahkan pemilik dan penasihat hukum. Draf ini tidak menyatakan bahwa prosedur tersebut sudah tersedia.'],
             ],

@@ -216,28 +216,14 @@ class SecurityHardeningTest extends TestCase
         $userB = User::factory()->create();
         $supplier = Supplier::factory()->create(['slug' => 'idor-check-factory']);
 
-        $collectionA = $userA->procurementCollections()->create(['name' => 'Koleksi A']);
         $savedA = $userA->savedSuppliers()->create([
             'supplier_id' => $supplier->id,
-            'procurement_collection_id' => $collectionA->id,
-        ]);
-        $reviewA = $supplier->reviews()->create([
-            'user_id' => $userA->id,
-            'rating' => 5,
-            'title' => 'Kualitas Stabil',
-            'comment' => 'Sangat direkomendasikan untuk produksi skala besar.',
         ]);
 
         $this->actingAs($userB)
             ->delete(route('saved.destroy', $savedA))
             ->assertForbidden();
 
-        $this->actingAs($userB)
-            ->put(route('collections.update', $collectionA), ['name' => 'Dibajak User B'])
-            ->assertForbidden();
-
-        $this->actingAs($userB)
-            ->delete(route('suppliers.reviews.destroy', [$supplier, $reviewA]))
-            ->assertForbidden();
+        $this->assertModelExists($savedA);
     }
 }

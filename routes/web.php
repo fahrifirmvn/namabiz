@@ -1,20 +1,17 @@
 <?php
 
-use App\Http\Controllers\Admin\CategoryAdminController;
 use App\Http\Controllers\Admin\CertificationAdminController;
 use App\Http\Controllers\Admin\SupplierAdminController;
 use App\Http\Controllers\ComparisonController;
 use App\Http\Controllers\DiscoverController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\PortalPageController;
-use App\Http\Controllers\ProcurementCollectionController;
 use App\Http\Controllers\SavedSupplierController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\SupplierController;
-use App\Http\Controllers\SupplierReviewController;
-use App\Models\IndustryCategory;
 use App\Models\Supplier;
+use App\Support\CatalogPresentation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -29,10 +26,7 @@ Route::prefix('admin')
         Route::patch('suppliers/{supplier}/verify', [SupplierAdminController::class, 'toggleVerification'])->name('suppliers.verify');
         Route::delete('suppliers/{supplier}/documents/{document}', [SupplierAdminController::class, 'destroyDocument'])->name('suppliers.documents.destroy');
         Route::post('suppliers/{supplier}/certifications', [SupplierAdminController::class, 'syncCertifications'])->name('suppliers.certifications.sync');
-        Route::post('suppliers/{supplier}/reviews/{review}/reply', [SupplierAdminController::class, 'replyReview'])->name('suppliers.reviews.reply');
-        Route::delete('suppliers/{supplier}/reviews/{review}', [SupplierAdminController::class, 'destroyReview'])->name('suppliers.reviews.destroy');
 
-        Route::resource('categories', CategoryAdminController::class)->except(['show']);
         Route::resource('certifications', CertificationAdminController::class)->except(['show']);
     });
 
@@ -62,17 +56,7 @@ Route::prefix('analytics')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/saved-suppliers', [SavedSupplierController::class, 'index'])->name('saved.index');
     Route::post('/suppliers/{supplier}/save', [SavedSupplierController::class, 'toggle'])->name('suppliers.save');
-    Route::post('/saved-suppliers/{savedSupplier}/move', [SavedSupplierController::class, 'move'])->name('saved.move');
     Route::delete('/saved-suppliers/{savedSupplier}', [SavedSupplierController::class, 'destroy'])->name('saved.destroy');
-
-    Route::post('/procurement-collections', [ProcurementCollectionController::class, 'store'])->name('collections.store');
-    Route::put('/procurement-collections/{collection}', [ProcurementCollectionController::class, 'update'])->name('collections.update');
-    Route::delete('/procurement-collections/{collection}', [ProcurementCollectionController::class, 'destroy'])->name('collections.destroy');
-
-    Route::post('/suppliers/{supplier:slug}/reviews', [SupplierReviewController::class, 'store'])
-        ->middleware('throttle:reviews')
-        ->name('suppliers.reviews.store');
-    Route::delete('/suppliers/{supplier:slug}/reviews/{review}', [SupplierReviewController::class, 'destroy'])->name('suppliers.reviews.destroy');
 
     Route::get('/upgrade', [SubscriptionController::class, 'show'])->name('upgrade');
     Route::post('/upgrade/checkout', [SubscriptionController::class, 'checkout'])->name('upgrade.checkout');
@@ -89,9 +73,8 @@ Route::middleware('auth')->group(function () {
 Route::get('dashboard', function () {
     $user = auth()->user();
     $savedCount = $user->savedSuppliers()->count();
-    $collectionsCount = $user->procurementCollections()->count();
     $savedSuppliers = $user->savedSuppliers()
-        ->with('supplier.tags')
+        ->with('supplier')
         ->latest()
         ->limit(4)
         ->get()
@@ -101,20 +84,15 @@ Route::get('dashboard', function () {
 
     $recentIds = array_values(array_filter(array_map('intval', (array) session()->get('recently_viewed_suppliers', []))));
     $recentlyViewed = $recentIds !== []
-        ? Supplier::with('tags')
+        ? Supplier::query()
             ->whereIn('id', array_slice($recentIds, 0, 3))
             ->get()
             ->sortBy(fn (Supplier $supplier): int => (int) array_search($supplier->id, $recentIds, true))
             ->values()
         : collect();
 
-    $recommended = Supplier::with('tags')->orderByDesc('is_verified')->latest()->limit(3)->get();
-    $preferredCategories = IndustryCategory::query()
-        ->has('suppliers')
-        ->withCount('suppliers')
-        ->orderByDesc('suppliers_count')
-        ->limit(3)
-        ->get();
+    $recommended = Supplier::query()->orderByDesc('is_verified')->latest()->limit(3)->get();
+    $preferredCategories = CatalogPresentation::categories()->take(3);
 
     $sessionCompareIds = array_values(array_filter(array_map('intval', (array) session()->get('compared_suppliers', []))));
     $compareSuppliers = $sessionCompareIds !== []
@@ -124,7 +102,6 @@ Route::get('dashboard', function () {
     return view('dashboard', compact(
         'savedSuppliers',
         'savedCount',
-        'collectionsCount',
         'recentlyViewed',
         'recommended',
         'preferredCategories',

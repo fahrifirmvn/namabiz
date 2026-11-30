@@ -49,7 +49,7 @@ class SupplierResource extends JsonResource
                 'carbon_footprint_report' => $isPremium ? $this->carbon_footprint_report : null,
             ],
 
-            'tags' => $this->whenLoaded('tags', fn () => $this->tags->pluck('tag_name')),
+            'tags' => $this->tags ?? [],
             'certifications' => $this->whenLoaded('certifications', function () use ($isPremium) {
                 return $this->certifications->map(function ($sc) use ($isPremium) {
                     $isLocked = $sc->is_premium_field && ! $isPremium;

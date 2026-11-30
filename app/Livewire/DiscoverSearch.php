@@ -166,7 +166,7 @@ class DiscoverSearch extends Component
             ->all());
 
         return Supplier::withCardStats()
-            ->with(['tags', 'certifications.certification'])
+            ->with('certifications.certification')
             ->whereIn('id', is_array($ids) ? $ids : [])
             ->orderByDesc('is_verified')
             ->get();
@@ -198,7 +198,7 @@ class DiscoverSearch extends Component
     {
         $suppliersQuery = Supplier::query()
             ->withCardStats()
-            ->with(['tags', 'certifications.certification'])
+            ->with('certifications.certification')
             ->when(SqlLike::pattern($this->query) !== null, function ($q) {
                 $pattern = SqlLike::pattern($this->query);
                 $q->where(function ($sub) use ($pattern) {
@@ -207,7 +207,7 @@ class DiscoverSearch extends Component
                         ->orWhere('country', 'like', $pattern)
                         ->orWhere('city', 'like', $pattern)
                         ->orWhere('description', 'like', $pattern)
-                        ->orWhereHas('tags', fn ($tagQuery) => $tagQuery->where('tag_name', 'like', $pattern));
+                        ->orWhere(fn ($tagQuery) => $tagQuery->whereTagMatches($pattern));
                 });
             })
             ->when(! empty($this->locations), fn ($q) => $q->where(fn ($locationQuery) => $locationQuery

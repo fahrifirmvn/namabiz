@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\SupplierResource;
-use App\Models\IndustryCategory;
 use App\Models\SavedSupplier;
 use App\Models\Supplier;
 use App\Observers\CatalogCacheObserver;
@@ -43,7 +42,7 @@ class SupplierController extends Controller
     {
         $user = $request->user('sanctum') ?? $request->user();
         $query = Supplier::query()
-            ->with(['tags', 'documents', 'certifications.certification'])
+            ->with(['documents', 'certifications.certification'])
             ->withUserSavedStatus($user);
 
         if ($request->filled('q') || $request->filled('search')) {
@@ -69,11 +68,9 @@ class SupplierController extends Controller
         }
 
         if ($request->filled('category') && is_string($request->input('category'))) {
-            $rawCategory = mb_substr(trim($request->input('category')), 0, 100);
-            $resolvedCategory = IndustryCategory::query()
-                ->where('slug', $rawCategory)
-                ->value('name') ?? $rawCategory;
-            $query->where('industry_category', $resolvedCategory);
+            $rawCategory = mb_substr(trim($request->input('category')), 0, 255);
+            $matchedCategory = collect(CatalogCacheObserver::filterOptions()['hubCategories'])->firstWhere('slug', $rawCategory);
+            $query->where('industry_category', $matchedCategory['name'] ?? $rawCategory);
         }
 
         if ($request->filled('certification_id') && is_numeric($request->input('certification_id'))) {
@@ -132,7 +129,7 @@ class SupplierController extends Controller
     {
         $user = $request->user('sanctum') ?? $request->user();
         $supplier = Supplier::query()
-            ->with(['tags', 'documents', 'certifications.certification'])
+            ->with(['documents', 'certifications.certification'])
             ->withUserSavedStatus($user)
             ->where(function ($q) use ($idOrSlug) {
                 $q->where('slug', $idOrSlug);
@@ -206,7 +203,7 @@ class SupplierController extends Controller
             ->whereHas('savedBy', function ($q) use ($request) {
                 $q->where('user_id', $request->user()->id);
             })
-            ->with(['tags', 'documents', 'certifications.certification'])
+            ->with(['documents', 'certifications.certification'])
             ->withUserSavedStatus($request->user())
             ->latest()
             ->get();

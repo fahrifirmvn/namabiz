@@ -3,15 +3,15 @@
 namespace App\Observers;
 
 use App\Models\Certification;
-use App\Models\IndustryCategory;
 use App\Models\Supplier;
+use App\Support\CatalogPresentation;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class CatalogCacheObserver
 {
-    public const FILTER_OPTIONS_KEY = 'discover.filter_options.v2';
+    public const FILTER_OPTIONS_KEY = 'discover.filter_options.v3';
 
     public const RECOMMENDED_KEY = 'discover.recommended_ids';
 
@@ -51,34 +51,22 @@ class CatalogCacheObserver
     public static function filterOptions(): array
     {
         $options = Cache::remember(self::FILTER_OPTIONS_KEY, 600, function (): array {
-            $categoryRows = Supplier::select('industry_category')
-                ->selectRaw('count(*) as count')
-                ->whereNotNull('industry_category')
-                ->where('industry_category', '!=', '')
-                ->groupBy('industry_category')
-                ->orderBy('industry_category')
-                ->toBase()
-                ->get();
+            $categoryRows = CatalogPresentation::categories()->sortBy('name')->values();
+            $hubCategories = [];
+            $usedSlugs = [];
+            foreach ($categoryRows as $row) {
+                $baseSlug = Str::slug($row->name) ?: 'category';
+                $slug = $baseSlug;
+                for ($suffix = 1; isset($usedSlugs[$slug]); $suffix++) {
+                    $slug = "{$baseSlug}-{$suffix}";
+                }
 
-            $categoryCounts = $categoryRows->pluck('count', 'industry_category');
-
-            $hubCategories = IndustryCategory::orderBy('name')
-                ->get(['name', 'slug'])
-                ->map(fn (IndustryCategory $cat): array => [
-                    'name' => $cat->name,
-                    'slug' => $cat->slug,
-                    'count' => (int) ($categoryCounts[$cat->name] ?? 0),
-                ])
-                ->all();
-
-            if (empty($hubCategories)) {
-                $hubCategories = $categoryRows
-                    ->map(fn (object $row): array => [
-                        'name' => (string) $row->industry_category,
-                        'slug' => Str::slug((string) $row->industry_category),
-                        'count' => (int) $row->count,
-                    ])
-                    ->all();
+                $usedSlugs[$slug] = true;
+                $hubCategories[] = [
+                    'name' => $row->name,
+                    'slug' => $slug,
+                    'count' => (int) $row->count,
+                ];
             }
 
             return [
@@ -97,7 +85,7 @@ class CatalogCacheObserver
                     ->all(),
                 'categories' => $categoryRows
                     ->map(fn (object $row): array => [
-                        'industry_category' => (string) $row->industry_category,
+                        'industry_category' => $row->name,
                         'count' => (int) $row->count,
                     ])
                     ->all(),

@@ -37,7 +37,7 @@ class ComparisonController extends Controller
                 : Supplier::pluck('id')->take(3)->toArray();
         }
 
-        $suppliers = Supplier::with(['certifications.certification', 'documents', 'tags'])
+        $suppliers = Supplier::with(['certifications.certification', 'documents'])
             ->whereIn('id', $supplierIds)
             ->get();
 

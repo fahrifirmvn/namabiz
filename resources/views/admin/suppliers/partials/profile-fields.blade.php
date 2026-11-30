@@ -2,7 +2,7 @@
 @php
     $initialTags = old('tags') !== null
         ? array_values(array_filter(array_map('trim', explode(',', old('tags')))))
-        : ($supplier->exists ? $supplier->tags->pluck('tag_name')->all() : []);
+        : ($supplier->tags ?? []);
 @endphp
 
 <!-- Profil: identitas, logo, narasi -->
@@ -19,21 +19,15 @@
 
             <div>
                 <label for="industry_category" class="block text-xs font-bold text-gray-700 mb-1">Kategori Industri <span class="text-red-500">*</span></label>
-                @php
-                    $selectedCategory = old('industry_category', $supplier->industry_category);
-                    $categoryNames = $categories->pluck('name');
-                @endphp
-                <select id="industry_category" name="industry_category" required class="w-full text-sm rounded-xl border-gray-300 shadow-xs focus:border-black focus:ring-black">
-                    @if($categories->isEmpty())
-                        <option value="">Pilih kategori...</option>
-                    @endif
-                    @if($selectedCategory && ! $categoryNames->contains($selectedCategory))
-                        <option value="{{ $selectedCategory }}" selected>{{ $selectedCategory }}</option>
-                    @endif
-                    @foreach($categories as $cat)
-                        <option value="{{ $cat->name }}" @selected($selectedCategory === $cat->name)>{{ $cat->name }}</option>
+                <input id="industry_category" name="industry_category" type="text" required maxlength="100"
+                       value="{{ old('industry_category', $supplier->industry_category) }}" list="existing-industry-categories"
+                       class="w-full text-sm rounded-xl border-gray-300 shadow-xs focus:border-black focus:ring-black" />
+                <datalist id="existing-industry-categories">
+                    @foreach($categories as $category)
+                        <option value="{{ $category }}"></option>
                     @endforeach
-                </select>
+                </datalist>
+                <p class="text-2xs text-gray-400 mt-1">Pilih saran yang ada atau ketik kategori baru.</p>
                 @error('industry_category') <p class="text-2xs text-red-600 mt-1">{{ $message }}</p> @enderror
             </div>
 

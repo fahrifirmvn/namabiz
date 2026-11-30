@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Certification;
-use App\Models\IndustryCategory;
 use App\Models\Supplier;
 use Database\Seeders\SupplierSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,7 +24,8 @@ class RealSupplierCatalogSeederTest extends TestCase
         $this->assertDatabaseCount('documents', 0);
         $this->assertDatabaseCount('certifications', 7);
 
-        $categories = IndustryCategory::pluck('name')->all();
+        $categories = Supplier::select('industry_category')->distinct()->pluck('industry_category');
+        $this->assertCount(7, $categories);
         foreach ($categories as $category) {
             $this->assertSame(
                 5,
@@ -38,7 +38,7 @@ class RealSupplierCatalogSeederTest extends TestCase
         $this->assertTrue(Certification::where('name', 'ISO 45001')->exists());
         $this->assertTrue(Certification::where('name', 'ISO 22000')->exists());
 
-        foreach (Supplier::with('tags')->get() as $supplier) {
+        foreach (Supplier::all() as $supplier) {
             $this->assertFalse(str_starts_with($supplier->slug, 'contoh-'));
             $this->assertStringNotContainsStringIgnoringCase('contoh', $supplier->name);
             $this->assertStringNotContainsStringIgnoringCase('demo', $supplier->name);
@@ -52,7 +52,7 @@ class RealSupplierCatalogSeederTest extends TestCase
             $this->assertNotNull($supplier->cover_image);
             Storage::disk('public')->assertExists($supplier->logo);
             Storage::disk('public')->assertExists($supplier->cover_image);
-            $this->assertGreaterThan(0, $supplier->tags->count());
+            $this->assertNotEmpty($supplier->tags);
         }
     }
 }

@@ -13,7 +13,7 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
 #[Fillable(['name', 'email', 'password', 'avatar'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'latest_comparison_supplier_ids'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -36,27 +36,13 @@ class User extends Authenticatable
             'password' => 'hashed',
             'premium_expires_at' => 'datetime',
             'is_admin' => 'boolean',
+            'latest_comparison_supplier_ids' => 'array',
         ];
     }
 
     public function savedSuppliers()
     {
         return $this->hasMany(SavedSupplier::class);
-    }
-
-    public function procurementCollections()
-    {
-        return $this->hasMany(ProcurementCollection::class);
-    }
-
-    public function comparisons()
-    {
-        return $this->hasMany(Comparison::class);
-    }
-
-    public function reviews()
-    {
-        return $this->hasMany(SupplierReview::class);
     }
 
     public function isPremium(): bool

@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Livewire\DiscoverSearch;
 use App\Models\Certification;
-use App\Models\IndustryCategory;
 use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -23,7 +22,6 @@ class MobileCatalogTest extends TestCase
             'production_capacity' => '2.5M units/mo', 'moq' => '10,000 units',
             'avg_lead_time' => '4-6 weeks', 'is_verified' => true,
         ]);
-        IndustryCategory::create(['name' => 'Kategori Kosong', 'slug' => 'kategori-kosong']);
 
         foreach (['/', '/login'] as $path) {
             $this->get($path)
@@ -31,8 +29,7 @@ class MobileCatalogTest extends TestCase
                 ->assertSee('2,5 juta unit/bln')
                 ->assertSee('10.000 unit')
                 ->assertSee('4–6 minggu')
-                ->assertDontSee('12.400+')
-                ->assertDontSee('Kategori Kosong');
+                ->assertDontSee('12.400+');
         }
 
         $this->get('/')->assertViewHas('catalogStats', ['suppliers' => 1, 'verified' => 1, 'categories' => 1]);
@@ -42,7 +39,9 @@ class MobileCatalogTest extends TestCase
     {
         Supplier::factory()->count(2)->create(['industry_category' => 'Raw Material Supplier']);
         Supplier::factory()->create(['industry_category' => 'Contract Manufacturer']);
-        IndustryCategory::create(['name' => 'Empty Category', 'slug' => 'empty']);
+        $supplier = Supplier::factory()->create(['industry_category' => 'Empty Category']);
+        $this->get('/')->assertSee('Empty Category');
+        $supplier->delete();
 
         foreach (['/', '/discover'] as $path) {
             $this->get($path)

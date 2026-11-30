@@ -16,10 +16,7 @@ class SupplierSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call([
-            IndustryCategorySeeder::class,
-            CertificationSeeder::class,
-        ]);
+        $this->call(CertificationSeeder::class);
 
         $certificationsByName = Certification::pluck('id', 'name');
         $disk = Storage::disk('public');
@@ -51,13 +48,9 @@ class SupplierSeeder extends Seeder
                     'logo' => $logoPath,
                     'cover_image' => $coverPath,
                     'is_verified' => false,
+                    'tags' => $company['tags'],
                 ]
             );
-
-            $supplier->tags()->delete();
-            foreach ($company['tags'] as $tagName) {
-                $supplier->tags()->create(['tag_name' => $tagName]);
-            }
 
             $supplier->certifications()->delete();
             foreach ($company['certifications'] ?? [] as $certName) {

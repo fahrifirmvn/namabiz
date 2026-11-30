@@ -65,7 +65,7 @@ class ComparisonTable extends Component
     #[Computed]
     public function suppliers()
     {
-        return Supplier::with(['certifications.certification', 'documents', 'tags'])
+        return Supplier::with(['certifications.certification', 'documents'])
             ->withCardStats()
             ->whereIn('id', $this->supplierIds)
             ->get()

@@ -423,8 +423,8 @@
                 <td class="col-metric">Keahlian &amp; Bahan Baku</td>
                 @foreach($suppliers as $s)
                     <td>
-                        @forelse($s->tags as $t)
-                            <span class="pill">{{ $t->tag_name }}</span>
+                        @forelse($s->tags ?? [] as $tag)
+                            <span class="pill">{{ $tag }}</span>
                         @empty
                             <span style="color: #9ca3af;">Umum</span>
                         @endforelse

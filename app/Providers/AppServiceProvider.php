@@ -49,10 +49,6 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(10)->by($email.'|'.$request->ip());
         });
 
-        RateLimiter::for('reviews', function (Request $request) {
-            return Limit::perMinute(5)->by((string) ($request->user()?->id ?: $request->ip()));
-        });
-
         Gate::define('view-premium-data', function (?User $user) {
             return PremiumAccess::isPremium($user);
         });

@@ -27,9 +27,15 @@ class ComparisonController extends Controller
         $supplierIds = array_values(array_unique($validated['supplier_ids']));
 
         $suppliers = Supplier::query()
-            ->with(['tags', 'documents', 'certifications.certification'])
+            ->with(['documents', 'certifications.certification'])
             ->whereIn('id', $supplierIds)
             ->get();
+
+        $user = $request->user('sanctum') ?? $request->user();
+        if ($user && $suppliers->count() >= 2) {
+            $user->latest_comparison_supplier_ids = $suppliers->modelKeys();
+            $user->save();
+        }
 
         return ApiResponse::success([
             'suppliers' => SupplierResource::collection($suppliers),
@@ -59,7 +65,7 @@ class ComparisonController extends Controller
         $supplierIds = array_values(array_unique($validated['supplier_ids']));
 
         $suppliers = Supplier::query()
-            ->with(['certifications.certification', 'documents', 'tags'])
+            ->with(['certifications.certification', 'documents'])
             ->whereIn('id', $supplierIds)
             ->get();
 

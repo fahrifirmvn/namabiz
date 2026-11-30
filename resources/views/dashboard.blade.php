@@ -44,8 +44,8 @@
             </div>
         </div>
 
-        <!-- 3. Metrics Summary (3 Cards) -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 tabular-nums">
+        <!-- 3. Metrics Summary -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 tabular-nums">
             <!-- Pemasok Tersimpan -->
             <a href="{{ route('saved.index') }}" class="nb-card-interactive hover:border-brand-500/40 p-6 flex flex-col justify-between group nb-focus-ring">
                 <div class="flex items-start justify-between">
@@ -54,7 +54,7 @@
                 </div>
                 <div class="mt-4">
                     <span class="text-3xl font-extrabold text-gray-900">{{ $savedCount ?? count($savedSuppliers) }}</span>
-                    <p class="text-xs text-gray-400 mt-1">Rekanan dalam koleksi Anda</p>
+                    <p class="text-xs text-gray-400 mt-1">Rekanan dalam daftar Anda</p>
                 </div>
             </a>
 
@@ -72,18 +72,6 @@
                 <div class="mt-4">
                     <span class="text-3xl font-extrabold text-gray-900">{{ $compareCount > 0 ? 1 : 0 }}</span>
                     <p class="text-xs text-gray-400 mt-1">{{ $compareCount }} kandidat siap dibandingkan</p>
-                </div>
-            </a>
-
-            <!-- Proyek Pengadaan -->
-            <a href="{{ route('saved.index') }}" class="nb-card-interactive hover:border-brand-500/40 p-6 flex flex-col justify-between group nb-focus-ring">
-                <div class="flex items-start justify-between">
-                    <span class="text-xs font-semibold text-gray-500 group-hover:text-gray-900 transition-colors">Proyek pengadaan</span>
-                    <x-heroicon-m-arrow-up-right class="w-4 h-4 text-gray-400 group-hover:text-brand-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-                </div>
-                <div class="mt-4">
-                    <span class="text-3xl font-extrabold text-gray-900">{{ $collectionsCount ?? 0 }}</span>
-                    <p class="text-xs text-gray-400 mt-1">Koleksi tender tersusun</p>
                 </div>
             </a>
         </div>
@@ -187,8 +175,8 @@
                                             <span class="text-xs text-gray-400 hidden sm:inline truncate">&bull; {{ $saved->city ?? $saved->country }}</span>
                                         </div>
                                         <div class="flex flex-wrap gap-1 mt-1.5">
-                                            @foreach($saved->tags->take(2) as $tg)
-                                                <x-ui.chip class="h-5 text-[11px]">{{ $tg->tag_name }}</x-ui.chip>
+                                            @foreach(array_slice($saved->tags ?? [], 0, 2) as $tag)
+                                                <x-ui.chip class="h-5 text-[11px]">{{ $tag }}</x-ui.chip>
                                             @endforeach
                                         </div>
                                     </div>

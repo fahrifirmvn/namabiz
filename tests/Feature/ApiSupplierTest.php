@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Certification;
-use App\Models\IndustryCategory;
 use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -261,10 +260,6 @@ class ApiSupplierTest extends TestCase
 
     public function test_api_filters_returns_categories_countries_and_certifications(): void
     {
-        IndustryCategory::create([
-            'name' => 'Spices & Coconut',
-            'slug' => 'spices-coconut',
-        ]);
         Supplier::factory()->create([
             'country' => 'Indonesia',
             'industry_category' => 'Spices & Coconut',
@@ -280,16 +275,13 @@ class ApiSupplierTest extends TestCase
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.categories.0.name', 'Spices & Coconut')
             ->assertJsonPath('data.categories.0.slug', 'spices-coconut')
+            ->assertJsonPath('data.categories.0.count', 1)
             ->assertJsonPath('data.countries.0.country', 'Indonesia')
             ->assertJsonPath('data.certifications.0.name', 'Halal MUI');
     }
 
     public function test_supplier_resource_exposes_whatsapp_and_supports_slug_category_and_name_sort(): void
     {
-        IndustryCategory::create([
-            'name' => 'Packaging Manufacturer',
-            'slug' => 'packaging-manufacturer',
-        ]);
         Supplier::factory()->create([
             'name' => 'Zeta Pack',
             'industry_category' => 'Packaging Manufacturer',
@@ -313,6 +305,19 @@ class ApiSupplierTest extends TestCase
             ->assertJsonPath('data.1.whatsapp', '081122334455')
             ->assertJsonPath('data.1.whatsapp_url', 'https://wa.me/6281122334455?text=Halo%20Zeta%20Pack%2C%20saya%20menemukan%20profil%20perusahaan%20Anda%20di%20platform%20Namabiz.')
             ->assertJsonPath('data.1.email', 'sales@zetapack.test');
+    }
+
+    public function test_categories_with_the_same_base_slug_have_separate_filters(): void
+    {
+        Supplier::factory()->create(['name' => 'PT Satu', 'industry_category' => 'Food & Drink']);
+        Supplier::factory()->create(['name' => 'PT Dua', 'industry_category' => 'Food Drink']);
+
+        $categories = $this->getJson(route('api.filters'))->json('data.categories');
+        $this->assertNotSame($categories[0]['slug'], $categories[1]['slug']);
+
+        $this->getJson(route('api.suppliers.index', ['category' => $categories[1]['slug']]))
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.industry_category', $categories[1]['name']);
     }
 
     public function test_dashboard_home_reflects_genuine_guest_free_and_premium_state(): void

@@ -6,15 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SupplierRequest;
 use App\Models\Certification;
 use App\Models\Document;
-use App\Models\IndustryCategory;
 use App\Models\Supplier;
-use App\Models\SupplierReview;
 use App\Observers\CatalogCacheObserver;
+use App\Support\CatalogPresentation;
 use App\Support\SqlLike;
 use App\Support\SupplierLogoProcessor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -40,7 +40,7 @@ class SupplierAdminController extends Controller
         $sort = $request->input('sort', 'newest');
 
         $suppliers = Supplier::query()
-            ->withCount(['documents', 'tags', 'certifications'])
+            ->withCount(['documents', 'certifications'])
             ->when($request->filled('q') && is_string($request->input('q')), function ($query) use ($request) {
                 $pattern = SqlLike::pattern($request->input('q'));
                 if ($pattern !== null) {
@@ -65,7 +65,7 @@ class SupplierAdminController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        $categories = IndustryCategory::orderBy('name')->pluck('name');
+        $categories = $this->categoryNames();
 
         return view('admin.suppliers.index', compact('suppliers', 'categories'));
     }
@@ -75,7 +75,7 @@ class SupplierAdminController extends Controller
      */
     public function create(): View
     {
-        $categories = IndustryCategory::orderBy('name')->get();
+        $categories = $this->categoryNames();
         $certifications = Certification::orderBy('category')->orderBy('name')->get();
         $supplier = new Supplier(['country' => 'Indonesia']);
 
@@ -101,7 +101,6 @@ class SupplierAdminController extends Controller
         $this->fillProfile($supplier, $request);
         $supplier->save();
 
-        $this->syncTags($supplier, $request->input('tags'));
         $this->syncCertificationInput($supplier, (array) $request->input('certifications', []));
         $uploaded = $this->storeUploadedDocuments($supplier, $request);
 
@@ -119,11 +118,9 @@ class SupplierAdminController extends Controller
      */
     public function edit(Supplier $supplier): View
     {
-        $supplier->load(['documents', 'tags', 'certifications.certification']);
-        $supplier->loadCount('reviews')->loadAvg('reviews', 'rating');
-        $supplier->setRelation('reviews', $supplier->reviews()->with('user')->latest()->limit(50)->get());
+        $supplier->load(['documents', 'certifications.certification']);
 
-        $categories = IndustryCategory::orderBy('name')->get();
+        $categories = $this->categoryNames();
         $certifications = Certification::orderBy('category')->orderBy('name')->get();
         $completeness = $supplier->profileCompleteness();
 
@@ -151,10 +148,6 @@ class SupplierAdminController extends Controller
     {
         $this->fillProfile($supplier, $request);
         $supplier->save();
-
-        if ($request->has('tags')) {
-            $this->syncTags($supplier, $request->input('tags'));
-        }
 
         return redirect()->route('admin.suppliers.edit', $supplier)
             ->with('success', "Data pemasok '{$supplier->name}' berhasil diperbarui.");
@@ -192,7 +185,6 @@ class SupplierAdminController extends Controller
         }
 
         $supplier->documents()->delete();
-        $supplier->tags()->delete();
         $supplier->certifications()->delete();
         $supplier->savedBy()->delete();
         $supplier->delete();
@@ -273,42 +265,10 @@ class SupplierAdminController extends Controller
             ->with('tab', 'dokumen');
     }
 
-    /**
-     * Provide an official vendor response to a review.
-     */
-    public function replyReview(Request $request, Supplier $supplier, SupplierReview $review): RedirectResponse
+    /** @return Collection<int, string> */
+    private function categoryNames(): Collection
     {
-        if ($review->supplier_id !== $supplier->id) {
-            abort(404);
-        }
-
-        $validated = $request->validate([
-            'supplier_reply' => ['required', 'string', 'max:3000'],
-        ]);
-
-        $review->supplier_reply = $validated['supplier_reply'];
-        $review->replied_at = now();
-        $review->save();
-
-        return redirect()->route('admin.suppliers.edit', $supplier)
-            ->with('success', 'Tanggapan resmi pemasok berhasil dipublikasikan.')
-            ->with('tab', 'ulasan');
-    }
-
-    /**
-     * Delete a review as an administrator.
-     */
-    public function destroyReview(Supplier $supplier, SupplierReview $review): RedirectResponse
-    {
-        if ($review->supplier_id !== $supplier->id) {
-            abort(404);
-        }
-
-        $review->delete();
-
-        return redirect()->route('admin.suppliers.edit', $supplier)
-            ->with('success', 'Ulasan pembeli berhasil dihapus.')
-            ->with('tab', 'ulasan');
+        return CatalogPresentation::categories()->pluck('name')->sort()->values();
     }
 
     /**
@@ -317,7 +277,12 @@ class SupplierAdminController extends Controller
      */
     private function fillProfile(Supplier $supplier, SupplierRequest $request): void
     {
-        $supplier->fill(Arr::only($request->validated(), self::PROFILE_FIELDS));
+        $validated = $request->validated();
+        $supplier->fill(Arr::only($validated, self::PROFILE_FIELDS));
+        if (array_key_exists('tags', $validated)) {
+            $supplier->tags = $this->parseTags($validated['tags']);
+        }
+
         $supplier->about ??= '';
         $supplier->is_verified = $request->boolean('is_verified');
 
@@ -355,19 +320,17 @@ class SupplierAdminController extends Controller
     }
 
     /**
-     * Replace the supplier's tags using a comma or newline separated list.
+     * @return list<string>
      */
-    private function syncTags(Supplier $supplier, ?string $raw): void
+    private function parseTags(?string $raw): array
     {
-        $names = collect(preg_split('/[,\n]+/', (string) $raw))
+        return collect(preg_split('/[,\n]+/', (string) $raw))
             ->map(fn (string $name): string => Str::limit(trim($name), 50, ''))
             ->filter()
             ->unique(fn (string $name): string => mb_strtolower($name))
             ->take(20)
-            ->values();
-
-        $supplier->tags()->delete();
-        $supplier->tags()->createMany($names->map(fn (string $name): array => ['tag_name' => $name])->all());
+            ->values()
+            ->all();
     }
 
     /**

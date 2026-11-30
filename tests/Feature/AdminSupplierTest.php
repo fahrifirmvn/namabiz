@@ -48,11 +48,13 @@ class AdminSupplierTest extends TestCase
     public function test_admin_user_can_view_create_supplier_form(): void
     {
         $admin = User::factory()->admin()->create();
+        Supplier::factory()->create(['industry_category' => 'Kategori Saran']);
 
         $response = $this->actingAs($admin)->get(route('admin.suppliers.create'));
 
         $response->assertOk()
             ->assertSee('Tambah Pemasok Baru')
+            ->assertSee('<option value="Kategori Saran">', false)
             ->assertSee(route('admin.suppliers.store'));
     }
 
@@ -84,6 +86,7 @@ class AdminSupplierTest extends TestCase
             ->assertSessionHas('success');
 
         $this->assertEquals('pt-prima-kemas-nusantara', $supplier->slug);
+        $this->assertSame('Packaging Manufacturer', $supplier->industry_category);
         $this->assertEquals('081298765432', $supplier->whatsapp);
         $this->assertEquals('sales@primakemas.co.id', $supplier->email);
         $this->assertTrue($supplier->is_verified);
@@ -238,7 +241,7 @@ class AdminSupplierTest extends TestCase
         $response->assertRedirect(route('admin.suppliers.edit', $supplier))
             ->assertSessionHas('success');
 
-        $this->assertSame(['Rotogravure', 'Standing Pouch'], $supplier->tags()->pluck('tag_name')->all());
+        $this->assertSame(['Rotogravure', 'Standing Pouch'], $supplier->tags);
 
         $this->assertDatabaseHas('supplier_certifications', [
             'supplier_id' => $supplier->id,
@@ -272,7 +275,7 @@ class AdminSupplierTest extends TestCase
             'industry_category' => 'Packaging',
             'logo' => $oldLogoPath,
         ]);
-        $supplier->tags()->create(['tag_name' => 'Tag Lama']);
+        $supplier->update(['tags' => ['Tag Lama']]);
 
         $response = $this->actingAs($admin)->put(route('admin.suppliers.update', $supplier), [
             'name' => 'PT Bersih Data',
@@ -293,7 +296,7 @@ class AdminSupplierTest extends TestCase
         $this->assertNull($supplier->whatsapp);
         $this->assertNull($supplier->logo);
         Storage::disk('public')->assertMissing($oldLogoPath);
-        $this->assertSame(['Injeksi Plastik', 'Blow Molding'], $supplier->tags()->pluck('tag_name')->all());
+        $this->assertSame(['Injeksi Plastik', 'Blow Molding'], $supplier->fresh()->tags);
     }
 
     public function test_admin_can_toggle_supplier_verification_badge(): void
