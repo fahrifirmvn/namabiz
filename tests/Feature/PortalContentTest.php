@@ -137,9 +137,10 @@ class PortalContentTest extends TestCase
         $this->assertNull($user->fresh()->premium_expires_at);
     }
 
-    public function test_unsupported_auth_options_are_hidden_even_if_a_flag_is_enabled_without_a_web_route(): void
+    public function test_unconfigured_auth_options_are_hidden_even_if_their_flags_are_enabled(): void
     {
         config()->set('namabiz.features.google_login', true);
+        config()->set('services.google.web_client_id', '');
         config()->set('namabiz.features.whatsapp_otp', true);
 
         $this->get('/login')->assertDontSee('Lanjut dengan Google')
@@ -152,6 +153,7 @@ class PortalContentTest extends TestCase
         Route::get('/test/google-redirect', fn () => response('test-only handler'))->middleware('web')->name('test.google-redirect');
         Route::getRoutes()->refreshNameLookups();
         config()->set('namabiz.auth_options.google_login.route', 'test.google-redirect');
+        config()->set('services.google.web_client_id', 'test-web-client.apps.googleusercontent.com');
         config()->set('namabiz.features.google_login', false);
         $this->get('/login')->assertDontSee('Lanjut dengan Google');
 
@@ -164,6 +166,7 @@ class PortalContentTest extends TestCase
     public function test_mobile_post_auth_endpoint_cannot_be_rendered_as_a_web_login_link(): void
     {
         config()->set('namabiz.features.google_login', true);
+        config()->set('services.google.web_client_id', 'test-web-client.apps.googleusercontent.com');
         config()->set('namabiz.auth_options.google_login.route', 'api.auth.google');
 
         $this->get('/login')->assertDontSee('Lanjut dengan Google');

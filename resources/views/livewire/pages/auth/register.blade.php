@@ -101,6 +101,19 @@ new #[Layout('layouts.guest')] #[Title('Daftar Akun')] class extends Component
         </p>
     </div>
 
+    <x-google-auth-alert :error="session('google_error')" />
+
+    @if ($step === 1 && ($googleOption = \App\Support\PortalContent::authOptions()['google_login'] ?? null))
+        <div class="space-y-4">
+            <x-google-auth-button :href="$googleOption['url']" label="Daftar dengan Google" />
+            <div class="relative flex items-center" aria-hidden="true">
+                <div class="grow border-t border-border"></div>
+                <span class="mx-3 shrink text-xs text-text-muted">atau daftar dengan email</span>
+                <div class="grow border-t border-border"></div>
+            </div>
+        </div>
+    @endif
+
     <form wire:submit="{{ $step === 1 ? 'nextStep' : 'register' }}" class="space-y-4" novalidate>
         @if($step === 2)
         <div class="flex items-center justify-between gap-3 rounded-xl bg-surface p-4"><p class="text-sm break-all">{{ $email }}</p><button type="button" wire:click="$set('step', 1)" class="nb-ghost !px-2 shrink-0">Ubah</button></div>

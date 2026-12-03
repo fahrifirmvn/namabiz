@@ -5,7 +5,9 @@ namespace Tests\Feature\Auth;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
 use Livewire\Volt\Volt;
 use Tests\TestCase;
 
@@ -60,25 +62,51 @@ class PasswordResetTest extends TestCase
     {
         Notification::fake();
 
-        $user = User::factory()->create();
+        $user = User::factory()->create(['google_sub' => 'password-recovery-test', 'has_password' => false]);
 
         Volt::test('pages.auth.forgot-password')
             ->set('email', $user->email)
             ->call('sendPasswordResetLink');
 
         Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
-            $component = Volt::test('pages.auth.reset-password', ['token' => $notification->token])
+            Volt::test('pages.auth.reset-password', ['token' => $notification->token])
                 ->set('email', $user->email)
-                ->set('password', 'password')
-                ->set('password_confirmation', 'password');
-
-            $component->call('resetPassword');
-
-            $component
+                ->set('password', 'new-secret-password')
+                ->set('password_confirmation', 'new-secret-password')
+                ->call('resetPassword')
                 ->assertRedirect('/login')
                 ->assertHasNoErrors();
 
+            $user->refresh();
+            $this->assertTrue(Hash::check('new-secret-password', $user->password));
+            $this->assertTrue($user->has_password);
+
+            Volt::test('pages.auth.reset-password', ['token' => $notification->token])
+                ->set('email', $user->email)
+                ->set('password', 'other-secret-password')
+                ->set('password_confirmation', 'other-secret-password')
+                ->call('resetPassword')
+                ->assertHasErrors('email');
+
+            $this->assertTrue(Hash::check('new-secret-password', $user->fresh()->password));
+
             return true;
         });
+    }
+
+    public function test_an_expired_token_cannot_change_the_password(): void
+    {
+        $user = User::factory()->create();
+        $token = Password::createToken($user);
+        $this->travel(config('auth.passwords.users.expire') + 1)->minutes();
+
+        Volt::test('pages.auth.reset-password', ['token' => $token])
+            ->set('email', $user->email)
+            ->set('password', 'new-secret-password')
+            ->set('password_confirmation', 'new-secret-password')
+            ->call('resetPassword')
+            ->assertHasErrors('email');
+
+        $this->assertSame($user->password, $user->fresh()->password);
     }
 }

@@ -49,6 +49,7 @@ new #[Layout('layouts.guest')] #[Title('Atur Ulang Kata Sandi')] class extends C
                 $user->forceFill([
                     'password' => Hash::make($this->password),
                     'remember_token' => Str::random(60),
+                    'has_password' => true,
                 ])->save();
 
                 event(new PasswordReset($user));

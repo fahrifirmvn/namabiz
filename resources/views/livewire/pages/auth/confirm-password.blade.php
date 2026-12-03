@@ -30,7 +30,7 @@ new #[Layout('layouts.guest')] #[Title('Konfirmasi Kata Sandi')] class extends C
 
         session(['auth.password_confirmed_at' => time()]);
 
-        $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
+        $this->redirectIntended(default: route('dashboard', absolute: false));
     }
 }; ?>
 

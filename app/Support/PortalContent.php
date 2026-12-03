@@ -82,12 +82,22 @@ class PortalContent
         ];
     }
 
+    public static function googleWebLoginAvailable(): bool
+    {
+        return (bool) config('namabiz.features.google_login')
+            && filled(config('services.google.web_client_id'));
+    }
+
     /** @return array<string, array{label: string, url: string}> */
     public static function authOptions(): array
     {
         $options = [];
         foreach (config('namabiz.auth_options', []) as $feature => $option) {
             if (! config("namabiz.features.{$feature}") || blank($option['route'])) {
+                continue;
+            }
+
+            if ($feature === 'google_login' && ! self::googleWebLoginAvailable()) {
                 continue;
             }
 

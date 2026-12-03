@@ -85,9 +85,14 @@ class AuthController extends Controller
             return ApiResponse::error($exception->getMessage(), $status);
         }
 
-        $existingUser = User::where('email', $claims['email'])->first();
+        $existingUser = User::where('google_sub', $claims['sub'])->first()
+            ?? User::where('email', $claims['email'])->first();
         if ($existingUser && $existingUser->isAdmin()) {
             return ApiResponse::error('Administrator accounts cannot authenticate via social login.', 403);
+        }
+
+        if ($existingUser?->google_sub !== null && ! hash_equals($existingUser->google_sub, $claims['sub'])) {
+            return ApiResponse::error('Google identity does not match the linked account.', 401);
         }
 
         $user = $existingUser ?? User::create([

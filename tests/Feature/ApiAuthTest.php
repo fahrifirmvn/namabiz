@@ -160,6 +160,25 @@ class ApiAuthTest extends TestCase
             ->assertStatus(401);
     }
 
+    public function test_an_api_google_login_cannot_override_an_existing_google_link_by_email(): void
+    {
+        $user = User::factory()->create(['email' => 'linked@gmail.com', 'google_sub' => 'existing-google-sub']);
+        ['id_token' => $idToken] = $this->makeSignedGoogleJwt([
+            'iss' => 'https://accounts.google.com',
+            'aud' => 'namabiz-android-client.apps.googleusercontent.com',
+            'sub' => 'different-google-sub',
+            'email' => $user->email,
+            'email_verified' => true,
+            'exp' => time() + 3600,
+        ]);
+
+        $this->postJson(route('api.auth.google'), ['id_token' => $idToken])
+            ->assertUnauthorized()
+            ->assertJson(['success' => false]);
+
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+    }
+
     /**
      * @param  array<string, mixed>  $claims
      * @return array{id_token: string}

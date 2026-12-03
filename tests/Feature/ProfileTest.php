@@ -2,8 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 use Livewire\Volt\Volt;
 use Tests\TestCase;
 
@@ -66,7 +70,17 @@ class ProfileTest extends TestCase
 
     public function test_user_can_delete_their_account(): void
     {
-        $user = User::factory()->create();
+        config()->set('session.driver', 'database');
+        $user = User::factory()->create(['remember_token' => Str::random(60)]);
+        $saved = $user->savedSuppliers()->create(['supplier_id' => Supplier::factory()->create()->id]);
+        $token = $user->createToken('Android');
+        Password::createToken($user);
+        DB::table('sessions')->insert([
+            'id' => 'other-device-session',
+            'user_id' => $user->id,
+            'payload' => '',
+            'last_activity' => now()->getTimestamp(),
+        ]);
 
         $this->actingAs($user);
 
@@ -79,7 +93,11 @@ class ProfileTest extends TestCase
             ->assertRedirect('/');
 
         $this->assertGuest();
-        $this->assertNull($user->fresh());
+        $this->assertModelMissing($user);
+        $this->assertModelMissing($saved);
+        $this->assertModelMissing($token->accessToken);
+        $this->assertDatabaseMissing('sessions', ['user_id' => $user->id]);
+        $this->assertDatabaseMissing('password_reset_tokens', ['email' => $user->email]);
     }
 
     public function test_correct_password_must_be_provided_to_delete_account(): void

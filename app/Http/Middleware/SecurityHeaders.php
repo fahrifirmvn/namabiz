@@ -27,19 +27,28 @@ class SecurityHeaders
         $viteWs = $isDev ? ' ws://localhost:5173 ws://127.0.0.1:5173' : '';
 
         $imgHttp = $isDev ? ' http:' : '';
+        $googlePage = $response->getStatusCode() === 200 && $request->routeIs('auth.google', 'auth.google.link', 'auth.google.delete');
+        $googleScript = $googlePage ? ' https://accounts.google.com/gsi/client' : '';
+        $googleStyle = $googlePage ? ' https://accounts.google.com/gsi/style' : '';
+        $googleEndpoints = $googlePage ? ' https://accounts.google.com/gsi/' : '';
 
         $cspDirectives = [
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval'{$viteHttp}",
-            "style-src 'self' 'unsafe-inline' https://fonts.bunny.net{$viteHttp}",
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval'{$viteHttp}{$googleScript}",
+            "style-src 'self' 'unsafe-inline' https://fonts.bunny.net{$viteHttp}{$googleStyle}",
             "font-src 'self' https://fonts.bunny.net data:",
             "img-src 'self' data: https:{$imgHttp}",
-            "connect-src 'self'{$viteHttp}{$viteWs}",
+            "connect-src 'self'{$viteHttp}{$viteWs}{$googleEndpoints}",
             "frame-ancestors 'self'",
             "base-uri 'self'",
             "form-action 'self'",
             "object-src 'none'",
         ];
+
+        if ($googlePage) {
+            $cspDirectives[] = "frame-src 'self'{$googleEndpoints}";
+            $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+        }
 
         $response->headers->set('Content-Security-Policy', implode('; ', $cspDirectives));
 

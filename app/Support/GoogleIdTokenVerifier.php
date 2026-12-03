@@ -15,11 +15,12 @@ class GoogleIdTokenVerifier
     /**
      * Verify a Google ID token signature (RS256) and standard claims.
      *
-     * @return array{sub: string, email: string, name: ?string, avatar: ?string}
+     * @param  list<string>|null  $allowedClientIds
+     * @return array{sub: string, email: string, name: ?string, avatar: ?string, email_authoritative: bool}
      */
-    public function verify(string $idToken): array
+    public function verify(string $idToken, ?array $allowedClientIds = null, ?string $expectedNonce = null): array
     {
-        $clientIds = array_values(array_filter((array) config('services.google.client_ids', [])));
+        $clientIds = $allowedClientIds ?? array_values(array_filter((array) config('services.google.client_ids', [])));
         if ($clientIds === []) {
             throw new RuntimeException('Google OAuth client IDs are not configured.');
         }
@@ -71,11 +72,16 @@ class GoogleIdTokenVerifier
             throw new RuntimeException('Google ID token has expired.');
         }
 
+        if ($expectedNonce !== null && (! is_string($payload['nonce'] ?? null) || ! hash_equals($expectedNonce, $payload['nonce']))) {
+            throw new RuntimeException('Invalid Google ID token nonce.');
+        }
+
         $sub = (string) ($payload['sub'] ?? '');
         $email = strtolower(trim((string) ($payload['email'] ?? '')));
         $emailVerified = $payload['email_verified'] ?? false;
 
-        if ($sub === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL) || ! in_array($emailVerified, [true, 1, '1', 'true'], true)) {
+        if ($sub === '' || strlen($sub) > 255 || strlen($email) > 255
+            || ! filter_var($email, FILTER_VALIDATE_EMAIL) || ! in_array($emailVerified, [true, 1, '1', 'true'], true)) {
             throw new RuntimeException('Google ID token lacks a verified email.');
         }
 
@@ -91,6 +97,7 @@ class GoogleIdTokenVerifier
             'email' => $email,
             'name' => $name !== '' ? $name : null,
             'avatar' => $picture,
+            'email_authoritative' => str_ends_with($email, '@gmail.com') || filled($payload['hd'] ?? null),
         ];
     }
 

@@ -42,6 +42,7 @@ new #[Layout('layouts.guest')] #[Title('Masuk Akun')] class extends Component
 
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
+    <x-google-auth-alert :error="session('google_error')" />
 
     <form wire:submit="login" class="space-y-4" novalidate>
         <!-- Email Address -->
@@ -126,9 +127,24 @@ new #[Layout('layouts.guest')] #[Title('Masuk Akun')] class extends Component
         </div>
     </form>
 
-    @foreach(\App\Support\PortalContent::authOptions() as $option)
-        <a href="{{ $option['url'] }}" class="nb-secondary w-full">{{ $option['label'] }}</a>
-    @endforeach
+    @php($authOptions = \App\Support\PortalContent::authOptions())
+    @if ($authOptions !== [])
+        <div class="space-y-3">
+            <div class="relative flex items-center" aria-hidden="true">
+                <div class="grow border-t border-border"></div>
+                <span class="mx-3 shrink text-xs text-text-muted">atau</span>
+                <div class="grow border-t border-border"></div>
+            </div>
+
+            @foreach ($authOptions as $feature => $option)
+                @if ($feature === 'google_login')
+                    <x-google-auth-button :href="$option['url']" :label="$option['label']" />
+                @else
+                    <a href="{{ $option['url'] }}" class="nb-secondary w-full">{{ $option['label'] }}</a>
+                @endif
+            @endforeach
+        </div>
+    @endif
     <div class="pt-4 border-t border-border-subtle text-center text-sm text-text-secondary">
         Belum punya akun?
         <a href="{{ route('register') }}" wire:navigate class="inline-flex min-h-[44px] items-center font-semibold text-brand-700 hover:underline ms-1 nb-focus-ring rounded">

@@ -2,6 +2,7 @@
 
 use App\Livewire\Actions\Logout;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -20,7 +21,16 @@ new #[Layout('layouts.guest')] #[Title('Verifikasi Email')] class extends Compon
             return;
         }
 
-        Auth::user()->sendEmailVerificationNotification();
+        $user = Auth::user();
+        $sent = RateLimiter::attempt('web-email-verification|'.$user->id, 6, function () use ($user): void {
+            $user->sendEmailVerificationNotification();
+        });
+
+        if (! $sent) {
+            $this->addError('email', 'Terlalu banyak permintaan. Coba lagi dalam satu menit.');
+
+            return;
+        }
 
         Session::flash('status', 'verification-link-sent');
     }
@@ -40,7 +50,7 @@ new #[Layout('layouts.guest')] #[Title('Verifikasi Email')] class extends Compon
     <div>
         <h2 class="text-xl font-extrabold text-gray-900">Verifikasi Alamat Email Anda</h2>
         <p class="text-xs text-gray-600 mt-1 leading-relaxed">
-            Terima kasih telah mendaftar! Sebelum melanjutkan, silakan verifikasi alamat email Anda dengan mengeklik tautan yang baru saja kami kirimkan. Jika belum menerima email, kami dapat mengirimkannya kembali.
+            Klik tautan verifikasi yang dikirim ke alamat email Anda. Jika belum menerimanya, minta tautan baru di bawah. Anda tetap dapat menggunakan dasbor.
         </p>
     </div>
 
@@ -49,6 +59,9 @@ new #[Layout('layouts.guest')] #[Title('Verifikasi Email')] class extends Compon
             Tautan verifikasi baru telah dikirim ke alamat email yang Anda daftarkan.
         </div>
     @endif
+
+    <x-input-error :messages="$errors->get('email')" />
+    <a href="{{ route('dashboard') }}" class="nb-ghost" wire:navigate>Kembali ke dasbor</a>
 
     <div class="pt-2 flex items-center justify-between gap-4">
         <x-primary-button wire:click="sendVerification" wire:loading.attr="disabled" wire:target="sendVerification">

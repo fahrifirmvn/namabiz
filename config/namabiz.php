@@ -17,11 +17,11 @@ return [
     ],
 
     /*
-     * These integrations are not production-ready. Keep their UI disabled until
-     * verified web flows, storage, and server-side purchase verification exist.
+     * Keep optional integrations disabled until their configuration and
+     * deployment checks are complete.
      */
     'features' => [
-        'google_login' => false,
+        'google_login' => env('NAMABIZ_GOOGLE_LOGIN_ENABLED', false),
         'whatsapp_otp' => false,
         'registration_company' => false,
         'registration_role' => false,
@@ -31,7 +31,7 @@ return [
     ],
 
     'auth_options' => [
-        'google_login' => ['label' => 'Lanjut dengan Google', 'route' => null],
+        'google_login' => ['label' => 'Lanjut dengan Google', 'route' => 'auth.google'],
         'whatsapp_otp' => ['label' => 'Masuk dengan OTP WhatsApp', 'route' => null],
     ],
 
